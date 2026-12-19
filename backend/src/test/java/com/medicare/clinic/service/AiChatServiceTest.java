@@ -17,6 +17,7 @@ import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
 class AiChatServiceTest {
@@ -39,5 +40,16 @@ class AiChatServiceTest {
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.ask(doctor, req));
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, ex.getStatusCode());
+    }
+
+    @Test
+    void buildSystemPromptShouldEnforceMedicalDomainScope() {
+        AiChatService service = new AiChatService(bacSiRepository, thuocRepository, new ObjectMapper());
+        LoginResponse doctor = new LoginResponse("TK1", "bs_an", "BS. An", "BAC_SI", "NV01", null);
+
+        String prompt = service.buildSystemPrompt(doctor, "=== DỮ LIỆU PHÒNG KHÁM ===");
+
+        assertTrue(prompt.contains("QUY TẮC PHẠM VI BẮT BUỘC"));
+        assertTrue(prompt.contains("TUYỆT ĐỐI TỪ CHỐI mọi câu hỏi ngoài lĩnh vực y tế"));
     }
 }
